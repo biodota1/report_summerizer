@@ -5,7 +5,7 @@ import authorizeRoles from "../middlewares/authorizeRole";
 
 const router = Router();
 
-router.post("/send", reportController.submitReport);
+router.post("/send", authenticate, reportController.submitReport);
 router.get(
   "/all",
   authenticate,

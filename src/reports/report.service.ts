@@ -1,9 +1,9 @@
 import { ReportRepository } from "./report.repo";
-import { Report } from "./report.types";
+import { ReportData } from "./report.types";
 
 export class ReportService {
   constructor(private reportRepo = new ReportRepository()) {}
-  async createReport(data: Report) {
+  async createReport(data: ReportData) {
     const result = await this.reportRepo.createReport(data);
     return result;
   }

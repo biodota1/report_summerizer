@@ -13,7 +13,7 @@ router.get(
 );
 router
   .route("/:id")
-  .get(userController.getUser)
+  // .get(userController.getUser)
   .post(userController.createUser)
   .delete(userController.deleteUser)
   .put(userController.updateUser);

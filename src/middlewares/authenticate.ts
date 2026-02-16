@@ -1,31 +1,47 @@
 import { Request, Response, NextFunction } from "express";
-import jwt, { JwtPayload } from "jsonwebtoken";
+import jwt from "jsonwebtoken";
 import { AuthError } from "../errors/AuthError";
 import getEnv from "../config/env";
 
 export default function authenticate(
   req: Request,
-  _res: Response,
+  res: Response,
   next: NextFunction,
 ) {
-  const { accessToken } = req.cookies;
+  const authHeader = req.headers.authorization;
+
+  if (!authHeader) throw new AuthError("No auth header");
+
+  if (!authHeader.startsWith("Bearer ")) throw new AuthError("Invalid Format");
+
+  const accessToken = authHeader.split(" ")[1];
+
   if (!accessToken) throw new AuthError("Missing authentication token");
   const token = getEnv("ACCESS_SECRET");
 
   if (!token) throw new Error("JWT_SECRET not defined");
 
   try {
-    const decoded = jwt.verify(accessToken, token) as JwtPayload;
-    if (typeof decoded !== "object" && decoded === null && !("id" in decoded)) {
+    const decoded = jwt.verify(accessToken, token) as {
+      id: string;
+      role: string;
+    };
+    if (
+      typeof decoded !== "object" ||
+      decoded === null ||
+      !("id" in decoded) ||
+      !("role" in decoded)
+    ) {
       throw new AuthError("Invalid token payload");
     }
-    const payload = decoded as { id: string; role?: string };
-    req.user = { id: decoded.id, role: decoded.role };
-    console.log(req.user.id);
+
+    req.user = {
+      id: decoded.id,
+      role: decoded.role,
+    };
+
     next();
   } catch (err: any) {
-    if (err.name === "TokenExpiredError")
-      throw new AuthError("Token has expired");
-    throw new AuthError("Invalid token");
+    next(err);
   }
 }

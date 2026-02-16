@@ -1,14 +1,17 @@
-import "express";
+import { Request } from "express";
 
-declare global {
-  namespace Express {
-    interface User {
+declare module "express-serve-static-core" {
+  interface Request {
+    user?: {
       id: string;
-      role?: string;
-    }
-
-    interface Request {
-      user?: User;
-    }
+      role: string;
+    };
   }
+}
+
+export interface AuthenticatedRequest extends Request {
+  user: {
+    id: string;
+    role: string;
+  };
 }

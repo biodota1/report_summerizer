@@ -1,6 +1,8 @@
 import { NextFunction, Request, Response } from "express";
 import { UserService } from "./user.service";
 import { ForbiddenError } from "../errors/ForbiddenError";
+import { AuthenticatedRequest } from "../types/express";
+import { AuthError } from "../errors/AuthError";
 
 interface UserData {
   name: string;
@@ -37,8 +39,12 @@ export default {
 
   async getUser(req: Request, res: Response, next: NextFunction) {
     try {
-      const { id } = req.body;
-      const result = await userService.getUser({ id });
+      const authReq = req as AuthenticatedRequest;
+      if (!authReq.user) {
+        return res.status(401).json({ msg: "Unauthorized" });
+      }
+      const userId = authReq.user.id;
+      const result = await userService.getUser({ id: userId });
       res.status(200).json(result);
     } catch (err: any) {
       next(err);
@@ -78,6 +84,7 @@ export default {
   },
   async changeRole(req: Request, res: Response, next: NextFunction) {
     const { id, newRole } = req.body;
+
     try {
       const result = await userService.changeUserRole({ id, newRole });
       res.status(200).json({
@@ -89,11 +96,11 @@ export default {
     }
   },
   async getCurrentUser(req: Request, res: Response, next: NextFunction) {
+    const authReq = req as AuthenticatedRequest;
+    if (!authReq.user) return next(new AuthError("Unauthorized"));
+    const userId = authReq.user.id;
+
     try {
-      if (!req.user || !req.user.id)
-        throw new ForbiddenError("Missing user id.");
-      const userId = req.user.id;
-      console.log(userId);
       const user = await userService.getUser({ id: userId });
       if (!user) {
         return res.status(404).json({ msg: "User not found" });

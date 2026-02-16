@@ -1,14 +1,7 @@
-import dotenv from "dotenv";
-dotenv.config();
 import { Request, Response, NextFunction } from "express";
 import { AppError } from "../errors/AppError";
 
-export default function errorHandler(
-  err: any,
-  req: Request,
-  res: Response,
-  next: NextFunction
-) {
+export default function errorHandler(err: any, _req: Request, res: Response) {
   if (process.env.NODE_ENV === "development") {
     console.error(err.stack);
   }

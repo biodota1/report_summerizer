@@ -1,34 +1,19 @@
 import { NextFunction, Request, Response } from "express";
 import { ReportService } from "./report.service";
+import { SubmitReportDTO } from "./report.types";
+import { AuthenticatedRequest } from "../types/express";
 
 const reportService = new ReportService();
 export default {
   async submitReport(req: Request, res: Response, next: NextFunction) {
+    const authReq = req as AuthenticatedRequest;
+    const userId = authReq.user.id;
     try {
-      const {
-        customer_name,
-        account_name,
-        service_type,
-        reason,
-        retention_strategy,
-        offer_made,
-        call_outcome,
-        supervisor_id,
-        team_id,
-        submitted_by,
-      } = req.body;
+      const reportData: SubmitReportDTO = req.body;
 
       await reportService.createReport({
-        customer_name,
-        account_name,
-        service_type,
-        reason,
-        retention_strategy,
-        offer_made,
-        call_outcome,
-        supervisor_id,
-        team_id,
-        submitted_by,
+        ...reportData,
+        submitted_by: userId,
       });
 
       res.status(201).json({ message: "Submit Successfully", status: "OK" });

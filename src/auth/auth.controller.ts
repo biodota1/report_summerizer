@@ -76,13 +76,13 @@ export default {
       });
 
       res
-        .cookie("accessToken", accessToken, {
-          httpOnly: true,
-          secure: true,
-          sameSite: "strict",
-          path: "/",
-          maxAge: 15 * 60 * 1000,
-        })
+        // .cookie("accessToken", accessToken, {
+        //   httpOnly: true,
+        //   secure: true,
+        //   sameSite: "strict",
+        //   path: "/",
+        //   maxAge: 15 * 60 * 1000,
+        // })
         .cookie("refreshToken", refreshToken, {
           httpOnly: true,
           secure: true, // use true in production (HTTPS)
@@ -91,7 +91,7 @@ export default {
           maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
         })
         .status(200)
-        .json({ user });
+        .json({ user, accessToken });
     } catch (err: any) {
       next(err);
     }
